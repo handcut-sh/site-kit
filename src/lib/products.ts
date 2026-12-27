@@ -55,7 +55,7 @@ export const PRODUCTS: HandcutProduct[] = [
     homebrewCask: "handcut-sh/tap/tenon",
     scoopApp: "handcut/tenon",
     language: "Rust",
-    license: "Apache-2.0",
+    license: "MIT",
     platforms: ["Windows 10+", "macOS 11+", "Linux", "WSL 2"],
     ditherScene: "tenon-mark",
   },

@@ -64,3 +64,7 @@ Produces `<product>-demo.webm`, `<product>-demo.mp4`, and `<product>-demo-poster
 ## Adding a new product
 
 Add an entry to `src/lib/products.ts` (and optionally a dither scene in `src/scripts/dither.ts`). The Handcut portal and sibling links in every product footer update once they run `bun update @handcut/site-kit`.
+
+## License
+
+[MIT](LICENSE)

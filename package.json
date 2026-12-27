@@ -1,6 +1,7 @@
 {
   "name": "@handcut/site-kit",
   "version": "0.1.0",
+  "license": "MIT",
   "type": "module",
   "description": "Shared Astro + Tailwind v4 design system, components, Bayer dither engine, and product catalog for Handcut sites",
   "exports": {
