@@ -37,25 +37,29 @@ const roundedSquare = (
   return outside + Math.min(Math.max(qx, qy), 0) - radius;
 };
 
+// Tenon's canonical Delta mark: equilateral triangle sliced by a 4-unit 60-degree kerf
+// parallel to its left edge (matches handcut-sh/brand).
 function tenonMark(): Scene {
   const FOLLOW = 0.12;
-  const GAP = 2;
-  let size = 0, left = 0, top = 0;
+  const INV_SQRT3 = 0.57735027;
+  const COS30 = 0.8660254;
+  let scale = 1, left = 0, top = 0, size = 1;
   const light = { x: 0, y: 0, set: false };
 
   return {
     resize(width, height) {
-      size = Math.min(width * 0.74, height * 0.74);
+      size = Math.min(width * 0.78, height * 0.78);
+      scale = size / 64;
       left = (width - size) / 2;
       top = (height - size) / 2;
     },
     frame(seconds, pointer, still) {
-      let x = left + size * (0.34 + 0.3 * Math.cos(seconds * 0.4));
-      let y = top + size * (0.34 + 0.3 * Math.sin(seconds * 0.4));
+      let x = left + size * (0.5 + 0.25 * Math.cos(seconds * 0.4));
+      let y = top + size * (0.54 + 0.24 * Math.sin(seconds * 0.4));
       if (pointer.near) ({ x, y } = pointer);
       if (still || !light.set) {
-        light.x = left + size * 0.2;
-        light.y = top + size * 0.2;
+        light.x = left + size * 0.3;
+        light.y = top + size * 0.34;
         light.set = true;
         if (still) return;
       }
@@ -63,20 +67,19 @@ function tenonMark(): Scene {
       light.y += (y - light.y) * FOLLOW;
     },
     ink(x, y) {
-      const side = size * 0.62;
-      const half = side / 2;
-      const radius = side * 0.24;
-      const far = roundedSquare(x, y, left + half, top + half, half, radius);
-      const near = roundedSquare(x, y, left + size - half, top + size - half, half, radius);
-      const tile = roundedSquare(x, y, left + size / 2, top + size / 2, size * 0.075, size * 0.02);
-      const distance = Math.hypot(x - light.x, y - light.y) / size;
-      const lit = Math.exp(-distance * distance * 2.2);
-      if (tile <= 0) return 1;
-      if (tile <= GAP) return 0;
-      if (near <= 0) return 0.1 + 0.6 * lit;
-      if (near <= GAP) return 0;
-      if (far <= 0) return 0.3 + 0.7 * lit;
-      return 0.11 * Math.exp(-distance * distance * 9);
+      const ux = (x - left) / scale;
+      const uy = (y - top) / scale;
+      const dist = Math.hypot(x - light.x, y - light.y) / size;
+      const lit = Math.exp(-dist * dist * 2.3);
+
+      if (uy < 9 || uy > 53) return 0.1 * Math.exp(-dist * dist * 8);
+      const half = (uy - 9) * INV_SQRT3;
+      if (Math.abs(ux - 32) > half) return 0.1 * Math.exp(-dist * dist * 8);
+
+      const s = COS30 * ux + 0.5 * uy;
+      if (s <= 46.215) return 0.3 + 0.7 * lit;
+      if (s >= 50.222) return 0.18 + 0.56 * lit;
+      return 0; // clean 4-unit 60-degree kerf
     },
   };
 }
