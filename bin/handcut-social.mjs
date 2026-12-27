@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Handcut unified 1280x640 Open Graph / Social Preview generator.
- * Deterministic, cross-platform (Linux, macOS, Windows, CI) via @resvg/resvg-js + bundled Geist TTFs.
+ * Deterministic, cross-platform (Linux, macOS, Windows, CI) via @resvg/resvg-js + bundled Geist and Noto Sans JP TTFs.
  *
  * Usage:
  *   handcut-social --config social.json --out ../docs/social-preview.png
@@ -254,8 +254,11 @@ const resvg = new Resvg(svg, {
       resolve(fontsDir, "Geist-SemiBold.ttf"),
       resolve(fontsDir, "Geist-Bold.ttf"),
       resolve(fontsDir, "GeistMono-Medium.ttf"),
+      // Fallback for Japanese text; a subset that covers JIS X 0208.
+      resolve(fontsDir, "NotoSansJP-Regular.ttf"),
     ],
-    loadSystemFonts: true,
+    // System fonts differ between machines, and CI runners have none for Japanese.
+    loadSystemFonts: false,
     defaultFontFamily: "Geist",
   },
 });
