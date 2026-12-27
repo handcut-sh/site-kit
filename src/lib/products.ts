@@ -18,6 +18,7 @@ export interface HandcutProduct {
 
 export const HANDCUT_ORG = "https://github.com/handcut-sh";
 export const HANDCUT_SITE = "https://handcut-sh.github.io/";
+export const HANDCUT_BRAND = "https://github.com/handcut-sh/brand";
 export const HOMEBREW_TAP = "https://github.com/handcut-sh/homebrew-tap";
 export const SCOOP_BUCKET = "https://github.com/handcut-sh/scoop-bucket";
 

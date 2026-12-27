@@ -81,35 +81,29 @@ function tenonMark(): Scene {
   };
 }
 
-// Shinku's exact drop + disk hub + removable quarter slice from tools/pictures/icon.py.
+// Shinku's canonical sliced-drop mark: 60-degree teardrop sliced by a 4-unit 60-degree kerf
+// (matches handcut-sh/brand and shinku/tools/pictures/icon.py).
 function shinkuMark(): Scene {
   const FOLLOW = 0.12;
-  const HEIGHT = 1.145;
-  const JOIN = 0.4217;
-  const BELLY_Y = 0.715;
-  const BELLY_R = 0.43;
-  const HUB = 0.11;
-  const QUARTER = 0.31;
-  const GAP = 0.028;
-
-  let unit = 1, left = 0, top = 0, size = 1;
+  const INV_SQRT3 = 0.57735027;
+  const COS30 = 0.8660254;
+  let scale = 1, left = 0, top = 0, size = 1;
   const light = { x: 0, y: 0, set: false };
 
   return {
     resize(width, height) {
-      const h = Math.min(height * 0.74, width * 0.74 * HEIGHT);
-      unit = h / HEIGHT;
-      size = h;
-      left = (width - unit) / 2;
-      top = (height - h) / 2;
+      size = Math.min(width * 0.78, height * 0.78);
+      scale = size / 64;
+      left = (width - size) / 2;
+      top = (height - size) / 2;
     },
     frame(seconds, pointer, still) {
-      let x = left + unit * (0.5 + 0.28 * Math.cos(seconds * 0.42));
-      let y = top + unit * (0.58 + 0.26 * Math.sin(seconds * 0.42));
+      let x = left + size * (0.5 + 0.25 * Math.cos(seconds * 0.42));
+      let y = top + size * (0.54 + 0.24 * Math.sin(seconds * 0.42));
       if (pointer.near) ({ x, y } = pointer);
       if (still || !light.set) {
-        light.x = left + unit * 0.28;
-        light.y = top + unit * 0.36;
+        light.x = left + size * 0.3;
+        light.y = top + size * 0.34;
         light.set = true;
         if (still) return;
       }
@@ -117,65 +111,46 @@ function shinkuMark(): Scene {
       light.y += (y - light.y) * FOLLOW;
     },
     ink(x, y) {
-      const ux = (x - left) / unit;
-      const uy = (y - top) / unit;
+      const ux = (x - left) / scale;
+      const uy = (y - top) / scale;
       const dist = Math.hypot(x - light.x, y - light.y) / size;
-      const lit = Math.exp(-dist * dist * 2.4);
+      const lit = Math.exp(-dist * dist * 2.3);
 
-      if (uy < 0 || uy > HEIGHT) {
-        return 0.1 * Math.exp(-dist * dist * 8);
-      }
-      let half = 0, middle = 0.5;
-      if (uy >= JOIN) {
-        half = Math.sqrt(Math.max(BELLY_R * BELLY_R - (uy - BELLY_Y) * (uy - BELLY_Y), 0));
-      } else {
-        const t = uy / JOIN;
-        half = 0.3145 * Math.pow(t, 1.25);
-        middle = 0.5 + 0.07 * (1 - t) * (1 - t);
-      }
-      if (Math.abs(ux - middle) > half) {
-        return 0.1 * Math.exp(-dist * dist * 8);
-      }
+      if (uy < 5 || uy > 56) return 0.1 * Math.exp(-dist * dist * 8);
+      const half = uy <= 30.5
+        ? (uy - 5) * INV_SQRT3
+        : Math.sqrt(Math.max(289 - (uy - 39) * (uy - 39), 0));
+      if (Math.abs(ux - 32) > half) return 0.1 * Math.exp(-dist * dist * 8);
 
-      const dx = ux - 0.5;
-      const dy = uy - BELLY_Y;
-      const r = Math.hypot(dx, dy);
-      if (r < HUB) return 0; // dark disk spindle hole
-      if (dx > GAP && dy > GAP && r < QUARTER) {
-        // The removable quarter slice — pops brighter!
-        return 0.65 + 0.35 * lit;
-      }
-      if (dx > -GAP && dy > -GAP && r < QUARTER + GAP) {
-        return 0; // clean gap around the quarter slice
-      }
-      // Curved highlight specular arc on upper-left belly
-      if (dx < -0.1 && dy < 0.12 && Math.abs(Math.hypot(dx - 0.03, dy - 0.02) - 0.32) < 0.022) {
-        return 0.95;
-      }
-      return 0.24 + 0.66 * lit;
+      const s = COS30 * ux + 0.5 * uy;
+      if (s <= 45.214) return 0.3 + 0.7 * lit;
+      if (s >= 49.214) return 0.18 + 0.56 * lit;
+      return 0; // clean 4-unit 60-degree kerf
     },
   };
 }
 
-// Handcut portal mark: two precision bevel-cut plates parted by a diagonal kerf.
+// Handcut official mark: a circle sliced cleanly along one 60-degree cut,
+// with the two halves shifted apart along the kerf (matches handcut-sh/brand).
 function handcutMark(): Scene {
   const FOLLOW = 0.12;
-  let size = 1, cx = 0, cy = 0;
+  let scale = 1, left = 0, top = 0, size = 1;
   const light = { x: 0, y: 0, set: false };
 
   return {
     resize(width, height) {
-      size = Math.min(width * 0.72, height * 0.72);
-      cx = width / 2;
-      cy = height / 2;
+      size = Math.min(width * 0.78, height * 0.78);
+      scale = size / 64;
+      left = (width - size) / 2;
+      top = (height - size) / 2;
     },
     frame(seconds, pointer, still) {
-      let x = cx + size * 0.26 * Math.cos(seconds * 0.36);
-      let y = cy + size * 0.26 * Math.sin(seconds * 0.36);
+      let x = left + size * (0.5 + 0.24 * Math.cos(seconds * 0.36));
+      let y = top + size * (0.5 + 0.24 * Math.sin(seconds * 0.36));
       if (pointer.near) ({ x, y } = pointer);
       if (still || !light.set) {
-        light.x = cx - size * 0.2;
-        light.y = cy - size * 0.2;
+        light.x = left + size * 0.32;
+        light.y = top + size * 0.32;
         light.set = true;
         if (still) return;
       }
@@ -183,22 +158,19 @@ function handcutMark(): Scene {
       light.y += (y - light.y) * FOLLOW;
     },
     ink(x, y) {
-      const half = size * 0.36;
-      const r = size * 0.06;
-      const kerf = size * 0.045;
+      const ux = (x - left) / scale;
+      const uy = (y - top) / scale;
       const dist = Math.hypot(x - light.x, y - light.y) / size;
       const lit = Math.exp(-dist * dist * 2.2);
 
-      // Diagonal cut line (x + y = cx + cy)
-      const diag = (x - cx) + (y - cy);
-      if (Math.abs(diag) < kerf) return 0;
-
-      // Upper-left plate shifted slightly up-left; lower-right shifted slightly down-right
-      const shift = size * 0.03;
-      const boxA = roundedSquare(x, y, cx - shift, cy - shift, half, r);
-      const boxB = roundedSquare(x, y, cx + shift, cy + shift, half, r);
-      if (diag < 0 && boxA <= 0) return 0.3 + 0.7 * lit;
-      if (diag > 0 && boxB <= 0) return 0.16 + 0.58 * lit;
+      const dx1 = ux - 28.27, dy1 = uy - 34.465;
+      if (dx1 * dx1 + dy1 * dy1 <= 484 && -22 * (uy - 15.41) - 38.11 * (ux - 39.27) >= 0) {
+        return 0.32 + 0.68 * lit;
+      }
+      const dx2 = ux - 35.73, dy2 = uy - 29.535;
+      if (dx2 * dx2 + dy2 * dy2 <= 484 && -22 * (uy - 10.48) - 38.11 * (ux - 46.73) <= 0) {
+        return 0.17 + 0.55 * lit;
+      }
       return 0.09 * Math.exp(-dist * dist * 8);
     },
   };
