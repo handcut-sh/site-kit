@@ -1,0 +1,46 @@
+---
+type Box = [left: number, top: number, width: number, height: number];
+interface Props {
+  src: string;
+  alt: string;
+  box: Box;
+  narrow?: Box;
+  size?: [number, number];
+}
+const { src, alt, box, narrow = box, size = [1800, 1163] } = Astro.props;
+const place = (prefix: string, [left, top, width, height]: Box) => ({
+  [`--${prefix}-ratio`]: `${width} / ${height}`,
+  [`--${prefix}-width`]: `${(size[0] / width) * 100}%`,
+  [`--${prefix}-left`]: `${(-left / width) * 100}%`,
+  [`--${prefix}-top`]: `${(-top / height) * 100}%`,
+});
+---
+
+<div class="crop" style={{ ...place("box", box), ...place("narrow", narrow) }}>
+  <img src={src} alt={alt} width={size[0]} height={size[1]} loading="lazy" />
+</div>
+
+<style>
+  .crop {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: var(--narrow-ratio);
+  }
+  .crop img {
+    position: absolute;
+    max-width: none;
+    width: var(--narrow-width);
+    left: var(--narrow-left);
+    top: var(--narrow-top);
+  }
+  @media (min-width: 40rem) {
+    .crop {
+      aspect-ratio: var(--box-ratio);
+    }
+    .crop img {
+      width: var(--box-width);
+      left: var(--box-left);
+      top: var(--box-top);
+    }
+  }
+</style>

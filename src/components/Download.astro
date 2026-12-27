@@ -1,0 +1,22 @@
+---
+import Icon from "./Icon.astro";
+
+interface Props {
+  id: string;
+  href: string;
+  label?: string;
+}
+const { id, href, label = "Download" } = Astro.props;
+---
+
+<a
+  id={id}
+  data-download
+  href={href}
+  class="inline-flex h-12 items-center justify-center max-sm:w-full gap-2.5 bg-primary px-6 font-semibold text-primary-foreground transition hover:brightness-110"
+>
+  <span data-download-icon="windows" hidden><Icon name="windows-logo" class="text-lg" /></span>
+  <span data-download-icon="macos" hidden><Icon name="apple-logo" class="text-lg" /></span>
+  <span data-download-icon="linux" hidden><Icon name="linux" class="text-lg" /></span>
+  <span data-download-label>{label}</span>
+</a>

@@ -1,0 +1,29 @@
+{
+  "name": "@handcut/site-kit",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Shared Astro + Tailwind v4 design system, components, Bayer dither engine, and product catalog for Handcut sites",
+  "exports": {
+    "./styles/base.css": "./src/styles/base.css",
+    "./layouts/Layout.astro": "./src/layouts/Layout.astro",
+    "./components/Header.astro": "./src/components/Header.astro",
+    "./components/Footer.astro": "./src/components/Footer.astro",
+    "./components/Section.astro": "./src/components/Section.astro",
+    "./components/Download.astro": "./src/components/Download.astro",
+    "./components/Icon.astro": "./src/components/Icon.astro",
+    "./components/Crop.astro": "./src/components/Crop.astro",
+    "./lib/products": "./src/lib/products.ts",
+    "./lib/site": "./src/lib/site.ts",
+    "./scripts/dither": "./src/scripts/dither.ts",
+    "./scripts/download": "./src/scripts/download.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/geist": "5.3.1",
+    "@fontsource-variable/geist-mono": "5.3.1",
+    "@iconify-json/ph": "1.2.2"
+  },
+  "peerDependencies": {
+    "astro": ">=5.0.0",
+    "tailwindcss": ">=4.0.0"
+  }
+}

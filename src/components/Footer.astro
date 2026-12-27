@@ -1,0 +1,61 @@
+---
+import { HANDCUT_ORG, HANDCUT_SITE, HOMEBREW_TAP, SCOOP_BUCKET, siblingProducts } from "../lib/products";
+
+interface Props {
+  productId?: string;
+  brandName: string;
+  iconSrc?: string;
+  repoHref?: string;
+  changelogHref?: string;
+  licenseLabel?: string;
+  licenseHref?: string;
+}
+const {
+  productId,
+  brandName,
+  iconSrc,
+  repoHref = HANDCUT_ORG,
+  changelogHref,
+  licenseLabel,
+  licenseHref,
+} = Astro.props;
+
+const siblings = siblingProducts(productId);
+---
+
+<footer class="flex flex-col items-center justify-between gap-4 px-6 py-7 text-muted-foreground md:flex-row lg:px-10">
+  <div class="label flex items-center gap-2.5">
+    {iconSrc && <img src={iconSrc} alt="" width="18" height="18" />}
+    {productId ? (
+      <span>
+        {brandName} / by{" "}
+        <a class="transition-colors hover:text-foreground" href={HANDCUT_SITE}>Handcut</a>
+      </span>
+    ) : (
+      <span>
+        <a class="transition-colors hover:text-foreground" href={HANDCUT_ORG}>Handcut</a> / Fast, native tools
+      </span>
+    )}
+  </div>
+  <nav class="label flex flex-wrap justify-center gap-x-6 gap-y-2">
+    <a class="transition-colors hover:text-foreground" href={repoHref}>GitHub</a>
+    {changelogHref && (
+      <a class="transition-colors hover:text-foreground" href={changelogHref}>Releases</a>
+    )}
+    {productId && (
+      <a class="transition-colors hover:text-foreground" href={`${repoHref}/discussions`}>Discussions</a>
+    )}
+    {siblings.map((p) => (
+      <a class="transition-colors hover:text-foreground" href={p.siteUrl}>{p.name}</a>
+    ))}
+    {!productId && (
+      <>
+        <a class="transition-colors hover:text-foreground" href={HOMEBREW_TAP}>Homebrew</a>
+        <a class="transition-colors hover:text-foreground" href={SCOOP_BUCKET}>Scoop</a>
+      </>
+    )}
+    {licenseLabel && licenseHref && (
+      <a class="transition-colors hover:text-foreground" href={licenseHref}>{licenseLabel}</a>
+    )}
+  </nav>
+</footer>

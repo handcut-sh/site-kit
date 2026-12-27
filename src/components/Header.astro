@@ -1,0 +1,131 @@
+---
+import Icon from "./Icon.astro";
+import { HANDCUT_SITE } from "../lib/products";
+
+export type NavLink = [label: string, href: string];
+
+interface Props {
+  brandName: string;
+  brandSubtitle?: string;
+  brandHref: string;
+  iconSrc?: string;
+  links: NavLink[];
+  githubHref: string;
+  githubLabel?: string;
+  downloadHref?: string;
+  showParentBrand?: boolean;
+}
+const {
+  brandName,
+  brandSubtitle,
+  brandHref,
+  iconSrc,
+  links,
+  githubHref,
+  githubLabel = `${brandName} on GitHub`,
+  downloadHref,
+  showParentBrand = true,
+} = Astro.props;
+
+const isCurrent = (href: string) =>
+  !href.startsWith("#") &&
+  !href.startsWith("http") &&
+  Astro.url.pathname.replace(/\/$/, "").endsWith(href.replace(/\/$/, ""));
+---
+
+<header class="sticky top-0 z-20 border-b border-border bg-background/85 backdrop-blur">
+  <div class="flex h-14 items-stretch justify-between">
+    <div class="flex items-stretch">
+      <div class="flex items-center border-border px-6 sm:border-r lg:px-10">
+        {showParentBrand && (
+          <a
+            href={HANDCUT_SITE}
+            class="label mr-3 hidden text-muted-foreground transition-colors hover:text-foreground sm:inline"
+          >
+            Handcut /
+          </a>
+        )}
+        <a href={brandHref} class="flex items-center gap-2.5 text-[17px] font-semibold">
+          {iconSrc && <img src={iconSrc} alt="" width="24" height="24" />}
+          <span>{brandName}</span>
+          {brandSubtitle && <span class="text-sm font-normal text-muted-foreground">{brandSubtitle}</span>}
+        </a>
+      </div>
+      <nav class="label hidden items-center gap-7 px-8 text-muted-foreground lg:flex" data-sections>
+        {links.map(([name, href]) => (
+          <a class="hc-nav" href={href} aria-current={isCurrent(href) ? "page" : undefined}>
+            {name}
+          </a>
+        ))}
+      </nav>
+    </div>
+    <div class="flex items-stretch">
+      <details class="group lg:hidden" id="hc-menu">
+        <summary class="label flex h-full cursor-pointer list-none items-center gap-2 border-l border-border px-5 text-muted-foreground [&::-webkit-details-marker]:hidden">
+          <Icon name="list" class="text-lg group-open:hidden" />
+          <Icon name="x" class="hidden text-lg group-open:block" />
+          <span class="max-sm:sr-only">Menu</span>
+        </summary>
+        <nav class="label absolute inset-x-0 top-full grid grid-cols-2 border-y border-border bg-background">
+          {links.map(([name, href]) => (
+            <a class="border-b border-border px-6 py-4 odd:border-r" href={href}>{name}</a>
+          ))}
+        </nav>
+      </details>
+      <a
+        href={githubHref}
+        aria-label={githubLabel}
+        class="label flex items-center gap-2 border-l border-border px-5 text-muted-foreground transition-colors hover:text-foreground max-[22rem]:hidden"
+      >
+        <Icon name="github-logo" class="text-lg" /> <span class="max-sm:hidden">GitHub</span>
+      </a>
+      {downloadHref && (
+        <a
+          href={downloadHref}
+          data-download-small
+          class="label flex items-center gap-2 bg-foreground px-5 text-background transition-opacity hover:opacity-90"
+        >
+          <Icon name="download-simple" class="text-base" /> Download
+        </a>
+      )}
+    </div>
+  </div>
+</header>
+
+<style>
+  .hc-nav {
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+    border-block: 1px solid transparent;
+    transition: color 150ms;
+  }
+  .hc-nav:hover,
+  .hc-nav[aria-current] {
+    color: var(--color-foreground);
+  }
+  .hc-nav[aria-current] {
+    border-bottom-color: var(--color-link);
+  }
+</style>
+
+<script>
+  const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-sections] a[href*='#']")];
+  const byId = new Map(links.map((link) => [link.hash.slice(1), link]));
+  const watch = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        const link = byId.get(entry.target.id);
+        if (entry.isIntersecting) link?.setAttribute("aria-current", "true");
+        else link?.removeAttribute("aria-current");
+      }
+    },
+    { rootMargin: "-33% 0px -67% 0px" },
+  );
+  for (const id of byId.keys()) {
+    const section = document.getElementById(id);
+    if (section) watch.observe(section);
+  }
+  const menu = document.getElementById("hc-menu") as HTMLDetailsElement | null;
+  menu?.querySelector("nav")?.addEventListener("click", () => (menu.open = false));
+</script>
